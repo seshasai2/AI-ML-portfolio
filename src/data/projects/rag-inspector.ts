@@ -1,7 +1,7 @@
 import { Project } from '../types';
 
 export const ragInspector: Project = {
-  slug: 'rag-inspector',
+  slug: 'raginspector',
   title: 'RAGInspector',
   repoName: 'Rag_inspector',
   repoUrl: 'https://github.com/seshasai2/Rag_inspector',
@@ -11,6 +11,8 @@ export const ragInspector: Project = {
   featured: true,
   status: 'complete',
   visibility: 'public',
+  trajectoryTheme: 'reliability',
+  accent: '#4F9CF9',
 
   description: 'RAGInspector is a full-stack observability platform that analyses every answer produced by a RAG pipeline and reports, at sentence level, which retrieved chunks support it and which do not. It exposes hallucination rate, faithfulness, recall, and a monetised "hallucination cost" so engineering teams can track answer quality as a business metric.',
   problem: 'RAG pipelines produce confident-sounding answers even when the retrieved evidence does not support them. Without sentence-level attribution, teams cannot tell which pipeline changes improve grounding and which make it worse.',
@@ -81,7 +83,7 @@ export const ragInspector: Project = {
   ],
 
   demoType: 'interactive',
-  demoComponent: 'GroundingDemo',
+  demoSlug: 'raginspector',
   demoProvenance: 'Displays pre-analysed fixture data from the RAGInspector demo seed. In production, this analysis runs asynchronously via Celery using cross-encoder/nli-deberta-v3-small.',
 
   links: {
@@ -91,5 +93,5 @@ export const ragInspector: Project = {
   },
 
   technologies: ['Python', 'FastAPI', 'Celery', 'Next.js 15', 'sentence-transformers', 'PostgreSQL'],
-  related: ['agent-audit', 'inference-forge'],
+  related: ['agentaudit', 'inferenceforge'],
 };

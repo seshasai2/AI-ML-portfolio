@@ -1,7 +1,7 @@
 import { Project } from '../types';
 
 export const agentAudit: Project = {
-  slug: 'agent-audit',
+  slug: 'agentaudit',
   title: 'AgentAudit',
   repoName: 'agentaudit',
   repoUrl: 'https://github.com/seshasai2/agentaudit',
@@ -11,6 +11,8 @@ export const agentAudit: Project = {
   featured: true,
   status: 'complete',
   visibility: 'private',
+  trajectoryTheme: 'security / governance',
+  accent: '#34D399',
 
   description: 'AgentAudit is a governance middleware layer that evaluates every proposed agent action through three sequential gates: permission checking, injection/secret detection, and policy engine evaluation. Actions that pass all three gates are auto-approved; those that fail are blocked or escalated to a human approval queue.',
   problem: 'AI agents executing tool calls — file writes, API calls, database queries — have no standard governance layer. A single mis-scoped action can exfiltrate data, corrupt state, or be manipulated by prompt injection in tool outputs.',
@@ -94,7 +96,7 @@ export const agentAudit: Project = {
   ],
 
   demoType: 'interactive',
-  demoComponent: 'PolicyGateDemo',
+  demoSlug: 'agentaudit',
   demoProvenance: 'Runs injection patterns from injection_detector.py, secret patterns from secret_scanner.py, and policy conditions from policy_engine.py, ported to TypeScript. The LLM risk scorer (Ollama phi3:mini) is not included — this demo exercises the deterministic fallback.',
 
   links: {
@@ -102,5 +104,5 @@ export const agentAudit: Project = {
   },
 
   technologies: ['Python', 'FastAPI', 'Celery', 'Next.js 14', 'PostgreSQL', 'SQLAlchemy'],
-  related: ['rag-inspector', 'inference-forge'],
+  related: ['raginspector', 'inferenceforge'],
 };

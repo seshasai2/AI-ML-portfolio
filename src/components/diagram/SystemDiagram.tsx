@@ -9,8 +9,23 @@ type Layout = { x: number; y: number; node: DiagramNode };
 
 function layoutNodes(nodes: DiagramNode[]): Layout[] {
   // Group by type into columns
-  const typeOrder: DiagramNode['type'][] = ['client', 'sdk', 'infra', 'api', 'worker', 'cache', 'db', 'external'];
+  const typeOrder: DiagramNode['type'][] = [
+    'client',
+    'sdk',
+    'infra',
+    'api',
+    'worker',
+    'model',
+    'eval',
+    'cache',
+    'db',
+    'external',
+  ];
   const cols: DiagramNode[][] = typeOrder.map((t) => nodes.filter((n) => n.type === t));
+  // Include any nodes whose type was not listed (defensive)
+  const known = new Set(typeOrder);
+  const leftover = nodes.filter((n) => !known.has(n.type));
+  if (leftover.length) cols.push(leftover);
   const nonEmpty = cols.filter((c) => c.length > 0);
 
   const layouts: Layout[] = [];
@@ -33,6 +48,8 @@ function nodeColor(type: DiagramNode['type']): string {
     infra: '#1A2E1A',
     api: '#1E2D3D',
     worker: '#2D1E1E',
+    model: '#0F2F3A',
+    eval: '#2A2410',
     cache: '#2D2A1E',
     db: '#1E2D2D',
     external: '#2A1E2D',
@@ -47,6 +64,8 @@ function nodeBorder(type: DiagramNode['type']): string {
     infra: '#34D399',
     api: '#60A5FA',
     worker: '#F87171',
+    model: '#22D3EE',
+    eval: '#FB923C',
     cache: '#FBBF24',
     db: '#34D399',
     external: '#A78BFA',

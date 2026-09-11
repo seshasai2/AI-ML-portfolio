@@ -2,41 +2,53 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Menu, X } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { profile } from '@/data/profile';
 
 const navLinks = [
-  { href: '/#work', label: 'Work' },
-  { href: '/demos', label: 'Demos' },
-  { href: '/engineering', label: 'Engineering' },
+  { href: '/work', label: 'Work' },
+  { href: '/research', label: 'Research' },
+  { href: '/how-i-think', label: 'How I Think' },
   { href: '/about', label: 'About' },
+  { href: '/resume', label: 'Resume' },
 ];
 
 export function Header() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
 
+  useEffect(() => {
+    if (open) document.body.style.overflow = 'hidden';
+    else document.body.style.overflow = '';
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, [open]);
+
   return (
-    <header className="sticky top-0 z-40 h-14 border-b border-[var(--border)] bg-[var(--bg)]/90 backdrop-blur-sm">
+    <header className="sticky top-0 z-40 h-14 border-b border-[var(--border)] bg-[var(--bg)]/95">
       <div className="mx-auto flex h-full max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-        <Link href="/" className="font-mono text-sm font-semibold tracking-[0.2em] text-[var(--text-primary)] uppercase">
-          Seshasai
+        <Link
+          href="/"
+          className="display text-[0.875rem] tracking-tight text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
+        >
+          {profile.shortName}
         </Link>
 
-        {/* Desktop nav */}
-        <nav className="hidden md:flex items-center gap-6" aria-label="Main navigation">
+        <nav className="hidden lg:flex items-center gap-7" aria-label="Main navigation">
           {navLinks.map(({ href, label }) => {
-            const active = pathname === href || (href !== '/' && pathname.startsWith(href.replace('/#work', '/projects')));
+            const active = pathname === href || pathname.startsWith(`${href}/`);
             return (
               <Link
                 key={href}
                 href={href}
                 aria-current={active ? 'page' : undefined}
                 className={cn(
-                  'text-sm transition-colors',
+                  'text-[0.8125rem] tracking-wide transition-colors focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]',
                   active
-                    ? 'text-[var(--accent)] border-b border-[var(--accent)] pb-0.5'
+                    ? 'text-[var(--text-primary)]'
                     : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
                 )}
               >
@@ -45,54 +57,71 @@ export function Header() {
             );
           })}
           <a
-            href="https://github.com/seshasai2"
+            href={profile.links.github}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex items-center gap-1.5 text-sm text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors ml-2"
+            className="text-[0.8125rem] text-[var(--text-tertiary)] hover:text-[var(--accent)] transition-colors ml-2"
           >
-            
-            <span>GitHub</span>
+            GitHub
           </a>
         </nav>
 
-        {/* Mobile hamburger */}
         <button
-          className="md:hidden text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+          type="button"
+          className="lg:hidden text-[var(--text-secondary)] hover:text-[var(--text-primary)] focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent)]"
           onClick={() => setOpen(true)}
           aria-label="Open menu"
+          aria-expanded={open}
         >
-          <Menu size={22} />
+          <Menu size={20} />
         </button>
       </div>
 
-      {/* Mobile sheet */}
       {open && (
-        <div className="fixed inset-0 z-50 bg-[var(--bg)] flex flex-col p-6">
-          <div className="flex items-center justify-between mb-8">
-            <span className="font-mono text-sm font-semibold tracking-[0.2em] uppercase text-[var(--text-primary)]">Seshasai</span>
-            <button onClick={() => setOpen(false)} aria-label="Close menu">
-              <X size={22} className="text-[var(--text-secondary)]" />
+        <div
+          className="fixed inset-0 z-50 bg-[var(--bg)] flex flex-col lg:hidden"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Mobile navigation"
+        >
+          <div className="flex h-14 items-center justify-between border-b border-[var(--border)] px-4 sm:px-6">
+            <span className="display text-[0.875rem] text-[var(--text-secondary)]">
+              {profile.shortName}
+            </span>
+            <button type="button" onClick={() => setOpen(false)} aria-label="Close menu">
+              <X size={20} className="text-[var(--text-secondary)]" />
             </button>
           </div>
-          <nav className="flex flex-col gap-5">
-            {navLinks.map(({ href, label }) => (
-              <Link
-                key={href}
-                href={href}
-                onClick={() => setOpen(false)}
-                className="text-xl font-medium text-[var(--text-primary)]"
+          <nav className="flex flex-1 flex-col justify-between px-4 sm:px-6 py-10">
+            <div className="flex flex-col gap-6">
+              {navLinks.map(({ href, label }) => (
+                <Link
+                  key={href}
+                  href={href}
+                  onClick={() => setOpen(false)}
+                  className="display text-2xl text-[var(--text-primary)] tracking-tight"
+                >
+                  {label}
+                </Link>
+              ))}
+            </div>
+            <div className="flex flex-col gap-4 border-t border-[var(--border)] pt-8">
+              <a
+                href={profile.links.github}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-sm text-[var(--text-secondary)] hover:text-[var(--accent)]"
               >
-                {label}
+                GitHub ↗
+              </a>
+              <Link
+                href="/contact"
+                onClick={() => setOpen(false)}
+                className="text-sm text-[var(--text-tertiary)] hover:text-[var(--text-primary)]"
+              >
+                Contact
               </Link>
-            ))}
-            <a
-              href="https://github.com/seshasai2"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex items-center gap-2 text-xl font-medium text-[var(--text-primary)]"
-            >
-              GitHub ↗
-            </a>
+            </div>
           </nav>
         </div>
       )}

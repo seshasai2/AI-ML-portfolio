@@ -1,38 +1,61 @@
 import type { Metadata } from 'next';
-import { Inter, JetBrains_Mono } from 'next/font/google';
+import { Source_Sans_3, Source_Serif_4, IBM_Plex_Mono } from 'next/font/google';
 import './globals.css';
 import { Header } from '@/components/layout/Header';
 import { Footer } from '@/components/layout/Footer';
 import { SkipLink } from '@/components/layout/SkipLink';
+import { profile } from '@/data/profile';
 
-const inter = Inter({
+const sourceSans = Source_Sans_3({
   subsets: ['latin'],
-  variable: '--font-inter',
+  variable: '--font-sans',
   display: 'swap',
 });
 
-const jetbrainsMono = JetBrains_Mono({
+const sourceSerif = Source_Serif_4({
   subsets: ['latin'],
+  variable: '--font-display',
+  display: 'swap',
+});
+
+const ibmPlexMono = IBM_Plex_Mono({
+  subsets: ['latin'],
+  weight: ['400', '500'],
   variable: '--font-mono',
   display: 'swap',
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL('https://ai-ml-portfolio-silk.vercel.app'),
   title: {
-    template: '%s · Seshasai',
-    default: 'Seshasai — AI Infrastructure Engineer',
+    template: `%s · ${profile.shortName}`,
+    default: `${profile.shortName} — ${profile.headline}`,
   },
-  description: 'Building the control planes that make AI systems observable, governable, and economical.',
+  description:
+    'AI / ML Engineer & Systems Builder. Intelligent systems, ML infrastructure, RAG evaluation, AI governance, and research-oriented software — with evidence you can inspect.',
   openGraph: {
-    siteName: 'Seshasai',
+    siteName: profile.shortName,
     type: 'website',
+    title: `${profile.shortName} — ${profile.headline}`,
+    description:
+      'Portfolio of AI/ML systems: RAG evaluation, agent governance, inference economics, and research labs.',
   },
+  twitter: {
+    card: 'summary_large_image',
+    title: `${profile.shortName} — ${profile.headline}`,
+    description:
+      'AI / ML Engineer & Systems Builder — projects, demos, and evidence-backed case studies.',
+  },
+  robots: { index: true, follow: true },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${inter.variable} ${jetbrainsMono.variable}`}>
-      <body style={{ fontFamily: 'var(--font-inter), system-ui, sans-serif' }}>
+    <html
+      lang="en"
+      className={`${sourceSans.variable} ${sourceSerif.variable} ${ibmPlexMono.variable}`}
+    >
+      <body className="antialiased">
         <SkipLink />
         <Header />
         <main id="main">{children}</main>

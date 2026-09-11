@@ -6,11 +6,13 @@ export const capabilityOs: Project = {
   repoName: 'workout-app',
   repoUrl: 'https://github.com/seshasai2/workout-app',
   tagline: 'A live cross-platform capability development system — 22 dimensions, adaptive missions, optional LLM coaching.',
-  category: 'product',
+  category: 'systems',
   tier: 1,
   featured: true,
   status: 'live',
   visibility: 'private',
+  trajectoryTheme: 'AI systems architecture',
+  accent: '#A78BFA',
 
   description: 'Capability OS is a fully live cross-platform personal development system built with Expo. It tracks 22 capability dimensions across Physical, Combat, Cognitive, and Mental groups, generates adaptive daily missions based on weakness sorting and readiness scoring, and optionally integrates LLM coaching via Gemini. All 47 API endpoints and 25 frontend screens are in production.',
   problem: 'Generic fitness apps track narrow physical metrics. No cross-platform tool measures the full spectrum of human capability — physical, cognitive, and mental — and adapts daily training to systematically close gaps.',
@@ -80,6 +82,7 @@ export const capabilityOs: Project = {
   ],
 
   demoType: 'live',
+  demoSlug: 'capability-os',
   demoProvenance: 'Fully live. Backend on Render; frontend on Vercel. Requires account creation and 8-step onboarding.',
 
   links: {

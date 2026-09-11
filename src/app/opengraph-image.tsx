@@ -9,31 +9,31 @@ export default function OgImage() {
     (
       <div
         style={{
-          background: '#08090B',
+          background: '#060708',
           width: '100%',
           height: '100%',
           display: 'flex',
           flexDirection: 'column',
-          alignItems: 'flex-start',
           justifyContent: 'center',
-          padding: '80px',
-          fontFamily: 'system-ui',
+          padding: '72px',
+          fontFamily: 'Georgia, serif',
         }}
       >
-        <div style={{ display: 'flex', marginBottom: '16px' }}>
-          <div style={{ width: '48px', height: '3px', background: '#4F9CF9' }} />
-        </div>
-        <p style={{ fontSize: '28px', color: '#9BA1AC', margin: '0 0 16px', letterSpacing: '0.2em', textTransform: 'uppercase' }}>
-          SESHASAI
+        <div style={{ display: 'flex', width: '80px', height: '2px', background: '#c4b59a', marginBottom: '28px' }} />
+        <p style={{ fontSize: '18px', color: '#6b7380', letterSpacing: '0.28em', textTransform: 'uppercase', margin: '0 0 20px' }}>
+          Dara Seshasai
         </p>
-        <h1 style={{ fontSize: '52px', color: '#E8EAED', margin: '0 0 24px', fontWeight: 700, lineHeight: 1.1, maxWidth: '800px' }}>
-          AI Infrastructure Engineer
+        <h1 style={{ fontSize: '56px', color: '#eef1f4', margin: '0 0 12px', fontWeight: 500, lineHeight: 1.1 }}>
+          AI / ML Engineer
         </h1>
-        <p style={{ fontSize: '24px', color: '#9BA1AC', margin: 0, maxWidth: '700px' }}>
-          Building the control planes that make AI systems observable, governable, and economical.
+        <h2 style={{ fontSize: '40px', color: '#9aa3ad', margin: '0 0 28px', fontWeight: 400 }}>
+          Systems Builder
+        </h2>
+        <p style={{ fontSize: '22px', color: '#9aa3ad', margin: 0, maxWidth: '780px', lineHeight: 1.4 }}>
+          Reliability · Security · Inference · Research — with evidence you can inspect.
         </p>
       </div>
     ),
-    { width: 1200, height: 630 }
+    { ...size }
   );
 }

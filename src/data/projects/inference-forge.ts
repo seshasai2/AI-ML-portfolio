@@ -1,7 +1,7 @@
 import { Project } from '../types';
 
 export const inferenceForge: Project = {
-  slug: 'inference-forge',
+  slug: 'inferenceforge',
   title: 'InferenceForge',
   repoName: 'inference_forge',
   repoUrl: 'https://github.com/seshasai2/inference_forge',
@@ -11,6 +11,8 @@ export const inferenceForge: Project = {
   featured: true,
   status: 'complete',
   visibility: 'private',
+  trajectoryTheme: 'inference economics',
+  accent: '#FBBF24',
 
   description: 'InferenceForge is a control-plane platform for LLM inference economics. It benchmarks models across quantisation levels and GPU providers, computes the Pareto frontier over cost vs quality, and recommends the configuration that meets your latency SLO at minimum cost. A production live-landing benchmark tool makes real API calls to Groq.',
   problem: 'Choosing between fp16, int8, int4, GPTQ, and GGUF quantisations across RunPod, Vast.ai, Lambda Labs, and Modal requires dozens of manual benchmarks. Teams pick configurations by intuition and overpay.',
@@ -79,7 +81,7 @@ export const inferenceForge: Project = {
   ],
 
   demoType: 'interactive',
-  demoComponent: 'ParetoDemo',
+  demoSlug: 'inferenceforge',
   demoProvenance: 'Uses the recorded GTX 1650 benchmark data from docs/performance/gpu_job_8fcc3ab6/metrics.json. Additional quantisation points estimated from documented performance characteristics. Pareto computation ported from control-plane/backend/services/pareto.py.',
 
   links: {
@@ -89,5 +91,5 @@ export const inferenceForge: Project = {
   },
 
   technologies: ['Python', 'FastAPI', 'Celery', 'Next.js 15', 'PostgreSQL', 'Redis'],
-  related: ['rag-inspector', 'agent-audit'],
+  related: ['raginspector', 'agentaudit'],
 };

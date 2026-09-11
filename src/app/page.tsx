@@ -1,324 +1,393 @@
 import Link from 'next/link';
-import { ExternalLink } from 'lucide-react';
 import type { Metadata } from 'next';
 import { Container } from '@/components/layout/Container';
-import { StatBlock } from '@/components/ui/StatBlock';
-import { DemoBadge } from '@/components/ui/DemoBadge';
-import { Chip } from '@/components/ui/Chip';
-import { SystemDiagram } from '@/components/diagram/SystemDiagram';
-import { PolicyGateDemo } from '@/components/demos/PolicyGateDemo';
-import { allProjects } from '@/data/projects';
-import { capabilityGroups } from '@/data/capabilities';
+import { SystemMap } from '@/components/diagram/SystemMap';
+import { ProjectMotif } from '@/components/motifs/ProjectMotif';
+import { TechnicalStackPanel } from '@/components/stack/TechnicalStackPanel';
+import { StatusBadge } from '@/components/ui/Badge';
+import { getProject } from '@/data/projects';
 import { principles } from '@/data/philosophy';
+import { profile } from '@/data/profile';
+import type { Project } from '@/data/types';
 
 export const metadata: Metadata = {
-  title: 'Seshasai — AI Infrastructure Engineer',
-  description: 'Building the control planes that make AI systems observable, governable, and economical.',
+  title: `${profile.shortName} — ${profile.headline}`,
+  description:
+    'Laboratory documentation of AI/ML systems: reliability, security, inference, applied systems, and research.',
 };
 
-const featuredProjects = allProjects.filter((p) => p.featured);
+function must(slug: string): Project {
+  const p = getProject(slug);
+  if (!p) throw new Error(`Missing project ${slug}`);
+  return p;
+}
+
+const core = ['raginspector', 'agentaudit', 'inferenceforge'].map(must);
+const systems = ['capability-os', 'atlasinsights'].map(must);
+const research = ['researchbench', 'tinylm-lab'].map(must);
+
+function evidenceBits(p: Project, n = 3): string[] {
+  return (p.evidence ?? []).slice(0, n).map((e) => e.value);
+}
+
+function Chapter({
+  project,
+  variant,
+}: {
+  project: Project;
+  variant: 'diagram-right' | 'diagram-left' | 'metrics-rail' | 'research-sheet';
+}) {
+  const bits = evidenceBits(project);
+  const isResearch = project.status === 'research' || project.status === 'in-progress';
+
+  if (variant === 'research-sheet') {
+    return (
+      <article className="border border-[var(--border)] bg-[var(--surface)]">
+        <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-3 border-b border-[var(--border)]">
+          <p className="meta">{project.trajectoryTheme}</p>
+          <StatusBadge status={project.status} />
+        </div>
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-0">
+          <div className="lg:col-span-7 p-6 sm:p-8 border-b lg:border-b-0 lg:border-r border-[var(--border)]">
+            <h3 className="display text-3xl sm:text-4xl mb-4">
+              <Link href={`/work/${project.slug}`} className="hover:text-[var(--accent)]">
+                {project.title}
+              </Link>
+            </h3>
+            <p className="text-[var(--text-secondary)] leading-relaxed max-w-xl mb-6">{project.problem}</p>
+            <p className="text-sm text-[var(--text-primary)] leading-relaxed max-w-xl">{project.keyCapability}</p>
+          </div>
+          <div className="lg:col-span-5 p-6 sm:p-8 lab-grid-bg flex flex-col justify-between gap-6">
+            <ProjectMotif slug={project.slug} className="max-w-none w-full opacity-90" />
+            <div className="space-y-2 font-mono text-xs text-[var(--text-secondary)]">
+              {bits.length
+                ? bits.map((b) => (
+                    <p key={b} className="border-t border-[var(--border)] pt-2">
+                      {b}
+                    </p>
+                  ))
+                : (
+                    <p className="border-t border-[var(--border)] pt-2 text-[var(--warn)]">
+                      Research in progress — no fabricated results
+                    </p>
+                  )}
+            </div>
+            <div className="flex flex-wrap gap-4 text-sm pt-2">
+              <Link href={`/work/${project.slug}`} className="text-[var(--accent)]">
+                Open research note →
+              </Link>
+              <Link href={`/demos/${project.demoSlug}`} className="text-[var(--text-secondary)] hover:text-[var(--text-primary)]">
+                Instrument
+              </Link>
+            </div>
+          </div>
+        </div>
+        {isResearch && (
+          <p className="px-5 py-2 border-t border-[var(--border)] font-mono text-[10px] tracking-wider text-[var(--warn)] uppercase">
+            Status: research / incomplete experiments not claimed as finished
+          </p>
+        )}
+      </article>
+    );
+  }
+
+  if (variant === 'metrics-rail') {
+    return (
+      <article className="py-16 border-t border-[var(--border)]">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
+          <div className="lg:col-span-4">
+            <p className="meta mb-3">{project.trajectoryTheme}</p>
+            <h3 className="display text-4xl mb-6">
+              <Link href={`/work/${project.slug}`} className="hover:text-[var(--accent)]">
+                {project.title}
+              </Link>
+            </h3>
+            <ul className="space-y-3 font-mono text-xs text-[var(--accent)]">
+              {bits.map((b) => (
+                <li key={b} className="border-l border-[var(--border-strong)] pl-3">
+                  {b}
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div className="lg:col-span-8">
+            <p className="text-lg text-[var(--text-secondary)] leading-relaxed mb-8 max-w-2xl">
+              {project.problem}
+            </p>
+            <div className="instrument">
+              <div className="instrument-header">
+                <span>Technical readout</span>
+                <span>{project.demoType}</span>
+              </div>
+              <div className="p-6 grid grid-cols-1 sm:grid-cols-2 gap-8 items-center">
+                <ProjectMotif slug={project.slug} className="max-w-none w-full" />
+                <div>
+                  <p className="meta mb-2">Insight</p>
+                  <p className="text-[var(--text-primary)] leading-relaxed mb-6">{project.keyCapability}</p>
+                  <div className="flex flex-wrap gap-4 text-sm">
+                    <Link href={`/demos/${project.demoSlug}`} className="text-[var(--accent)]">
+                      Explore system →
+                    </Link>
+                    <Link href={`/work/${project.slug}`} className="text-[var(--text-secondary)]">
+                      Case study
+                    </Link>
+                    {project.links.github && (
+                      <a href={project.links.github} target="_blank" rel="noopener noreferrer" className="text-[var(--text-tertiary)]">
+                        Repository
+                      </a>
+                    )}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </article>
+    );
+  }
+
+  const diagramLeft = variant === 'diagram-left';
+
+  return (
+    <article className="py-20 border-t border-[var(--border)]">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
+        <div className={`lg:col-span-5 ${diagramLeft ? 'lg:order-1' : 'lg:order-2'}`}>
+          <div className="instrument lab-grid-bg p-6 sm:p-8 min-h-[240px] flex items-center justify-center">
+            <ProjectMotif slug={project.slug} className="max-w-none w-full max-w-[320px]" />
+          </div>
+        </div>
+        <div className={`lg:col-span-7 ${diagramLeft ? 'lg:order-2' : 'lg:order-1'}`}>
+          <p className="meta mb-4">{project.trajectoryTheme}</p>
+          <h3 className="display text-4xl sm:text-5xl mb-6 tracking-tight">
+            <Link href={`/work/${project.slug}`} className="hover:text-[var(--accent)]">
+              {project.title}
+            </Link>
+          </h3>
+          <p className="text-lg text-[var(--text-secondary)] leading-relaxed max-w-xl mb-8">
+            {project.tagline}
+          </p>
+          <p className="text-[var(--text-secondary)] leading-relaxed max-w-xl mb-8">{project.problem}</p>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8 font-mono text-xs text-[var(--text-secondary)]">
+            {bits.map((b) => (
+              <p key={b} className="border-t border-[var(--border)] pt-3">
+                {b}
+              </p>
+            ))}
+          </div>
+          <div className="flex flex-wrap gap-5 text-sm">
+            <Link href={`/demos/${project.demoSlug}`} className="text-[var(--accent)]">
+              Explore system →
+            </Link>
+            <Link href={`/work/${project.slug}`} className="text-[var(--text-secondary)] hover:text-[var(--text-primary)]">
+              Case study
+            </Link>
+            {project.links.github && (
+              <a
+                href={project.links.github}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-[var(--text-tertiary)] hover:text-[var(--text-primary)]"
+              >
+                Repository
+              </a>
+            )}
+            {project.links.live && (
+              <a
+                href={project.links.live}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-[var(--text-tertiary)] hover:text-[var(--accent)]"
+              >
+                Live
+              </a>
+            )}
+          </div>
+        </div>
+      </div>
+    </article>
+  );
+}
+
+const memorablePrinciples = [
+  {
+    title: 'Evidence over claims',
+    body: 'If a number appears, it points to a file, benchmark, or experiment record.',
+    from: principles.find((p) => p.category === 'Evidence over claims'),
+  },
+  {
+    title: 'Build → measure → learn',
+    body: 'Train or implement first; interpret only after committed measurements exist.',
+    from: principles.find((p) => p.category === 'Build → measure → learn'),
+  },
+  {
+    title: 'Reproducibility',
+    body: 'If it cannot be reproduced, the result is incomplete.',
+    from: principles.find((p) => p.category === 'Reproducibility' || p.category === 'Build → measure → learn'),
+  },
+  {
+    title: 'Systems over features',
+    body: 'Understand interactions between components — gates, queues, models, and fallbacks.',
+    from: principles.find((p) => p.category === 'Systems over demos'),
+  },
+  {
+    title: 'Failures are data',
+    body: 'A failed experiment or honest 4/10 readiness score is more useful than a polished demo.',
+    from: principles.find((p) => p.category === 'Failure is evidence'),
+  },
+];
 
 export default function HomePage() {
   return (
-    <div className="py-16 space-y-24">
-      <Container>
-        {/* Section 1: Hero */}
-        <section aria-labelledby="hero-heading" className="max-w-3xl">
-          <h1 id="hero-heading" className="text-4xl sm:text-5xl font-bold leading-tight text-[var(--text-primary)] mb-6">
-            Building the control planes that make AI systems{' '}
-            <span className="text-[var(--accent)]">observable</span>,{' '}
-            <span style={{ color: '#34D399' }}>governable</span>, and{' '}
-            <span style={{ color: '#FBBF24' }}>economical</span>.
+    <div className="pb-28">
+      {/* INTRO — not a marketing hero */}
+      <Container className="pt-16 sm:pt-24">
+        <section aria-labelledby="intro-heading" className="max-w-4xl">
+          <p className="meta mb-8">{profile.name}</p>
+          <h1 id="intro-heading" className="display text-[clamp(2.4rem,7vw,4.75rem)] mb-3">
+            AI / ML Engineer
           </h1>
-          <p className="text-lg text-[var(--text-secondary)] mb-8 leading-relaxed">
-            Three platforms answering three questions about production AI — is the answer grounded, should the agent act, what does inference cost. Plus a live cross-platform product.
+          <p className="display text-[clamp(2rem,5.5vw,3.5rem)] text-[var(--text-secondary)] mb-10">
+            Systems Builder
           </p>
-          <div className="flex flex-wrap gap-3 mb-12">
-            <Link href="#work" className="inline-flex items-center gap-2 px-5 py-2.5 rounded bg-[var(--accent)] text-black font-semibold text-sm hover:opacity-90 transition-opacity">
-              Explore the work
-            </Link>
-            <Link href="/demos/policy-gate" className="inline-flex items-center gap-2 px-5 py-2.5 rounded border border-[var(--border)] text-[var(--text-primary)] text-sm hover:border-[var(--accent)] transition-colors">
-              Try a live demo →
-            </Link>
-          </div>
-          <div className="flex flex-wrap gap-8 border-t border-[var(--border)] pt-8">
-            <StatBlock value="6" label="full-stack platforms" />
-            <StatBlock value="~250" label="test files" />
-            <StatBlock value="34" label="Alembic migrations" />
-            <StatBlock value="1" label="live deployment" />
-          </div>
-        </section>
-      </Container>
-
-      <Container>
-        {/* Section 2: Reliability stack */}
-        <section aria-labelledby="stack-heading">
-          <h2 id="stack-heading" className="text-xs font-semibold uppercase tracking-widest text-[var(--text-tertiary)] mb-8">The Reliability Stack</h2>
-
-          {/* Inline SVG connector */}
-          <div className="mb-10 overflow-x-auto">
-            <svg viewBox="0 0 600 60" width="100%" style={{ maxWidth: 600 }} aria-label="Request flow through observability, governance, and economics layers" role="img">
-              <title>AI Reliability Stack</title>
-              {[
-                { x: 10, label: 'Agent Request', color: '#4F9CF9' },
-                { x: 145, label: 'Observability', color: '#4F9CF9' },
-                { x: 290, label: 'Governance', color: '#34D399' },
-                { x: 420, label: 'Economics', color: '#FBBF24' },
-                { x: 530, label: 'Output', color: '#9BA1AC' },
-              ].map((item, i, arr) => (
-                <g key={item.label}>
-                  <rect x={item.x} y={15} width={100} height={28} rx={4} fill="#16191F" stroke={item.color} strokeWidth={1} />
-                  <text x={item.x + 50} y={33} textAnchor="middle" fontSize={10} fill={item.color} fontWeight="600">{item.label}</text>
-                  {i < arr.length - 1 && (
-                    <line x1={item.x + 100} y1={29} x2={arr[i + 1].x} y2={29} stroke="#2E333D" strokeWidth={1.5} markerEnd="url(#arr)" />
-                  )}
-                </g>
-              ))}
-              <defs>
-                <marker id="arr" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="5" markerHeight="5" orient="auto">
-                  <path d="M0,0 L6,3 L0,6 Z" fill="#2E333D" />
-                </marker>
-              </defs>
-            </svg>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
-            {[
-              { q: 'Can I trust this answer?', category: 'Observability', project: 'RAGInspector', desc: 'Sentence-level grounding attribution for RAG pipelines', slug: 'rag-inspector', color: 'var(--accent)' },
-              { q: 'Should this agent act?', category: 'Governance', project: 'AgentAudit', desc: 'Permission, risk, and policy gates on every agent action', slug: 'agent-audit', color: '#34D399' },
-              { q: 'What does this cost?', category: 'Economics', project: 'InferenceForge', desc: 'Pareto-optimal quantisation and GPU selection', slug: 'inference-forge', color: '#FBBF24' },
-            ].map((col) => (
-              <div key={col.slug} className="rounded-lg border border-[var(--border)] bg-[var(--surface)] p-5">
-                <p className="text-sm text-[var(--text-secondary)] italic mb-2">&ldquo;{col.q}&rdquo;</p>
-                <p className="text-xs font-semibold uppercase tracking-wider text-[var(--text-tertiary)] mb-1">{col.category}</p>
-                <Link href={`/projects/${col.slug}`} style={{ color: col.color }} className="text-base font-bold hover:opacity-80 transition-opacity">{col.project}</Link>
-                <p className="text-sm text-[var(--text-secondary)] mt-1">{col.desc}</p>
-              </div>
-            ))}
-          </div>
-        </section>
-      </Container>
-
-      <Container>
-        {/* Section 3: Featured work */}
-        <section id="work" aria-labelledby="work-heading">
-          <h2 id="work-heading" className="text-xs font-semibold uppercase tracking-widest text-[var(--text-tertiary)] mb-10">Featured Work</h2>
-          <div className="space-y-16">
-            {featuredProjects.map((project, i) => (
-              <div key={project.slug} className={`grid grid-cols-1 lg:grid-cols-2 gap-10 items-center ${i % 2 === 1 ? 'lg:[direction:rtl]' : ''}`}>
-                {/* Visual */}
-                <div className={`rounded-lg border border-[var(--border)] bg-[var(--surface)] p-4 overflow-hidden ${i % 2 === 1 ? 'lg:[direction:ltr]' : ''}`}>
-                  {project.demoType === 'live' ? (
-                    <div className="h-48 flex items-center justify-center">
-                      <div className="text-center">
-                        <div className="w-16 h-16 rounded-full border-2 border-[#34D399] flex items-center justify-center mx-auto mb-3">
-                          <span className="text-[#34D399] text-2xl font-bold">⬡</span>
-                        </div>
-                        <p className="text-sm text-[#34D399] font-mono font-semibold">LIVE</p>
-                        <p className="text-xs text-[var(--text-tertiary)] mt-1">22-dimension capability radar</p>
-                      </div>
-                    </div>
-                  ) : (
-                    <SystemDiagram nodes={project.architectureNodes} edges={project.architectureEdges} />
-                  )}
-                </div>
-
-                {/* Text */}
-                <div className={i % 2 === 1 ? 'lg:[direction:ltr]' : ''}>
-                  <div className="flex items-center gap-2 mb-2">
-                    <DemoBadge type={project.demoType} />
-                    <span className="text-xs text-[var(--text-tertiary)] uppercase tracking-wider">{project.category}</span>
-                  </div>
-                  <h3 className="text-2xl font-bold text-[var(--text-primary)] mb-1">
-                    <Link href={`/projects/${project.slug}`} className="hover:text-[var(--accent)] transition-colors">{project.title}</Link>
-                  </h3>
-                  <p className="text-[var(--text-secondary)] text-sm mb-4">{project.tagline}</p>
-
-                  <div className="rounded border border-[var(--accent)]/20 bg-[var(--accent)]/5 p-3 mb-4">
-                    <p className="text-xs font-semibold text-[var(--accent)] uppercase tracking-wider mb-1">Key Capability</p>
-                    <p className="text-sm text-[var(--text-primary)]">{project.keyCapability}</p>
-                  </div>
-
-                  <div className="flex flex-wrap gap-1.5 mb-4">
-                    {project.technologies.slice(0, 6).map((t) => <Chip key={t} label={t} />)}
-                  </div>
-
-                  {project.evidence && project.evidence.length > 0 && (
-                    <p className="text-xs text-[var(--text-tertiary)] mb-4">
-                      {project.evidence.slice(0, 3).map((e) => e.value).join(' · ')}
-                    </p>
-                  )}
-
-                  <div className="flex flex-wrap gap-2">
-                    {project.demoComponent && (
-                      <Link
-                        href={`/demos/${project.demoComponent === 'PolicyGateDemo' ? 'policy-gate' : project.demoComponent === 'GroundingDemo' ? 'grounding' : 'pareto'}`}
-                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded bg-[var(--accent)] text-black text-sm font-semibold hover:opacity-90 transition-opacity"
-                      >
-                        Try the demo
-                      </Link>
-                    )}
-                    {project.links.live && (
-                      <a href={project.links.live} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 px-4 py-2 rounded bg-[#34D399] text-black text-sm font-semibold hover:opacity-90 transition-opacity">
-                        <ExternalLink size={14} /> Live
-                      </a>
-                    )}
-                    <Link href={`/projects/${project.slug}`} className="inline-flex items-center gap-1.5 px-4 py-2 rounded border border-[var(--border)] text-[var(--text-secondary)] text-sm hover:border-[var(--accent)] hover:text-[var(--text-primary)] transition-colors">
-                      Read the breakdown
-                    </Link>
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-        </section>
-      </Container>
-
-      <Container>
-        {/* Section 4: Try it now */}
-        <section aria-labelledby="demo-heading">
-          <h2 id="demo-heading" className="text-2xl font-bold text-[var(--text-primary)] mb-2">See the governance gate in action</h2>
-          <p className="text-[var(--text-secondary)] text-sm mb-6 max-w-2xl">
-            The AgentAudit three-gate evaluator runs the project&apos;s real detection logic — ported from Python to TypeScript. Type a proposed agent action and see which gate fires and why.
+          <p className="text-lg sm:text-xl text-[var(--text-secondary)] leading-relaxed max-w-2xl mb-8">
+            I build intelligent software systems, machine-learning systems, and experimental AI
+            infrastructure — then show the evidence.
           </p>
-          <PolicyGateDemo />
-        </section>
-      </Container>
-
-      <Container>
-        {/* Section 5: Technical capabilities */}
-        <section aria-labelledby="caps-heading">
-          <h2 id="caps-heading" className="text-xs font-semibold uppercase tracking-widest text-[var(--text-tertiary)] mb-8">Technical Capabilities</h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            {capabilityGroups.map((group) => (
-              <div key={group.name} className="rounded-lg border border-[var(--border)] bg-[var(--surface)] p-4">
-                <h3 className="text-sm font-semibold text-[var(--text-primary)] mb-3">{group.name}</h3>
-                <div className="flex flex-wrap gap-1.5 mb-3">
-                  {group.items.slice(0, 6).map((item) => (
-                    <Chip key={item} label={item} />
-                  ))}
-                  {group.items.length > 6 && (
-                    <span className="text-xs text-[var(--text-tertiary)] self-center">+{group.items.length - 6} more</span>
-                  )}
-                </div>
-                <p className="text-xs text-[var(--text-tertiary)]">{group.projects.join(', ')}</p>
-              </div>
-            ))}
-          </div>
-        </section>
-      </Container>
-
-      <Container>
-        {/* Section 6: Engineering philosophy */}
-        <section aria-labelledby="phil-heading">
-          <h2 id="phil-heading" className="text-xs font-semibold uppercase tracking-widest text-[var(--text-tertiary)] mb-8">Engineering Philosophy</h2>
-          <div className="space-y-8">
-            {principles.map((p, i) => (
-              <div key={i} className="grid grid-cols-1 lg:grid-cols-3 gap-6 border-b border-[var(--border)] pb-8 last:border-0">
-                <div>
-                  <h3 className="text-base font-semibold text-[var(--text-primary)]">{p.title}</h3>
-                </div>
-                <div className="lg:col-span-2">
-                  <p className="text-sm text-[var(--text-secondary)] leading-relaxed mb-2">{p.explanation}</p>
-                  <p className="text-xs text-[var(--text-tertiary)] font-mono">{p.evidence}</p>
-                </div>
-              </div>
-            ))}
-          </div>
-        </section>
-      </Container>
-
-      <Container>
-        {/* Section 7: Supporting & experimental */}
-        <section aria-labelledby="supporting-heading">
-          <h2 id="supporting-heading" className="text-xs font-semibold uppercase tracking-widest text-[var(--text-tertiary)] mb-8">Supporting & Experimental</h2>
-
-          {/* AtlasInsights card */}
-          <div className="rounded-lg border border-[var(--border)] bg-[var(--surface)] p-6 mb-8">
-            <div className="flex items-center gap-2 mb-2">
-              <DemoBadge type="architecture" />
-              <span className="text-xs text-[var(--text-tertiary)]">Release Engineering</span>
-            </div>
-            <h3 className="text-xl font-bold text-[var(--text-primary)] mb-1">
-              <Link href="/projects/atlas-insights" className="hover:text-[var(--accent)] transition-colors">AtlasInsights</Link>
-            </h3>
-            <p className="text-sm text-[var(--text-secondary)] mb-4">AI-powered business intelligence with 91.14% line coverage, 89 pytest files, and a self-commissioned forensic audit scoring production readiness honestly.</p>
-            <div className="flex flex-wrap gap-1.5 mb-4">
-              {['Python', 'FastAPI', 'Next.js 15', 'PostgreSQL', 'Gemini', 'Groq'].map((t) => <Chip key={t} label={t} />)}
-            </div>
-            <Link href="/projects/atlas-insights" className="text-sm text-[var(--accent)] hover:opacity-80">Read the breakdown →</Link>
-          </div>
-
-          {/* Applied ML table */}
-          <div className="rounded-lg border border-[var(--border)] bg-[var(--surface)] overflow-hidden">
-            <table className="w-full text-sm">
-              <thead>
-                <tr className="border-b border-[var(--border)] bg-[var(--surface-raised)]">
-                  <th className="text-left px-4 py-3 text-xs font-medium text-[var(--text-tertiary)] uppercase tracking-wide">Applied ML</th>
-                  <th className="text-left px-4 py-3 text-xs font-medium text-[var(--text-tertiary)] uppercase tracking-wide">Task</th>
-                  <th className="text-left px-4 py-3 text-xs font-medium text-[var(--text-tertiary)] uppercase tracking-wide">Approach</th>
-                  <th className="text-left px-4 py-3 text-xs font-medium text-[var(--text-tertiary)] uppercase tracking-wide">Note</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[var(--border)]">
-                {[
-                  { name: 'Health Predictor', task: 'Multi-disease classification', approach: 'sklearn classifiers + Streamlit', note: 'Live', link: 'https://health-predictor-seshasai.streamlit.app' },
-                  { name: 'Fraud Detection', task: 'Transaction fraud', approach: 'XGBoost + SMOTE', note: 'Notebook' },
-                  { name: 'Medical Imaging', task: 'Image classification', approach: 'CNN + transfer learning', note: 'Notebook' },
-                  { name: 'Recommender System', task: 'Collaborative filtering', approach: 'Matrix factorisation', note: 'Notebook' },
-                ].map((row) => (
-                  <tr key={row.name}>
-                    <td className="px-4 py-3 text-[var(--text-primary)] font-medium">
-                      {row.link ? <a href={row.link} target="_blank" rel="noopener noreferrer" className="text-[var(--accent)] hover:opacity-80">{row.name} ↗</a> : row.name}
-                    </td>
-                    <td className="px-4 py-3 text-[var(--text-secondary)]">{row.task}</td>
-                    <td className="px-4 py-3 text-[var(--text-secondary)]">{row.approach}</td>
-                    <td className="px-4 py-3 text-xs text-[var(--text-tertiary)]">{row.note}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </section>
-      </Container>
-
-      <Container>
-        {/* Section 8: GitHub */}
-        <section aria-labelledby="github-heading">
-          <h2 id="github-heading" className="text-xs font-semibold uppercase tracking-widest text-[var(--text-tertiary)] mb-6">GitHub</h2>
-          <div className="flex items-center gap-3 mb-6">
-            <a href="https://github.com/seshasai2" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 text-[var(--accent)] hover:opacity-80 font-medium">
-              github.com/seshasai2 ↗
+          <div className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-[var(--text-tertiary)] font-mono tracking-wide">
+            <Link href="/work" className="hover:text-[var(--accent)]">
+              Work
+            </Link>
+            <Link href="/research" className="hover:text-[var(--accent)]">
+              Research
+            </Link>
+            <Link href="/resume" className="hover:text-[var(--accent)]">
+              Resume
+            </Link>
+            <a href={profile.links.github} target="_blank" rel="noopener noreferrer" className="hover:text-[var(--accent)]">
+              GitHub
             </a>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 mb-4">
-            {[
-              { name: 'Rag_inspector', visibility: 'public' },
-              { name: 'agentaudit', visibility: 'private' },
-              { name: 'inference_forge', visibility: 'private' },
-              { name: 'workout-app', visibility: 'private' },
-              { name: 'ATLAS', visibility: 'private' },
-            ].map((repo) => (
-              <div key={repo.name} className="flex items-center justify-between rounded border border-[var(--border)] px-3 py-2">
-                <span className="text-sm font-mono text-[var(--text-primary)]">{repo.name}</span>
-                <span className={`text-xs px-1.5 py-0.5 rounded ${repo.visibility === 'public' ? 'text-[#34D399] bg-[#34D399]/10' : 'text-[var(--text-tertiary)] bg-[var(--surface-raised)]'}`}>
-                  {repo.visibility}
-                </span>
-              </div>
-            ))}
-          </div>
-          <p className="text-xs text-[var(--text-tertiary)]">Public repositories are independently verifiable.</p>
         </section>
       </Container>
 
-      <Container>
-        {/* Section 9: Contact */}
-        <section aria-labelledby="contact-heading" className="text-center py-12">
-          <h2 id="contact-heading" className="text-2xl font-bold text-[var(--text-primary)] mb-3">Get in touch</h2>
-          <p className="text-[var(--text-secondary)] mb-6">Available for senior engineering roles and consulting.</p>
-          <div className="flex flex-wrap justify-center gap-3">
-            <a href="https://github.com/seshasai2" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 px-5 py-2.5 rounded border border-[var(--border)] text-[var(--text-secondary)] hover:border-[var(--accent)] hover:text-[var(--text-primary)] transition-colors text-sm">
-              GitHub ↗
+      {/* TECHNICAL STACK — credibility before narrative */}
+      <Container className="mt-20 sm:mt-28">
+        <TechnicalStackPanel />
+      </Container>
+
+      {/* SYSTEM MAP */}
+      <Container className="mt-20 sm:mt-28">
+        <section aria-labelledby="map-heading">
+          <div className="flex flex-wrap items-end justify-between gap-4 mb-6">
+            <div>
+              <p className="meta mb-2">Laboratory overview</p>
+              <h2 id="map-heading" className="display text-3xl sm:text-4xl">
+                System map
+              </h2>
+            </div>
+            <p className="text-sm text-[var(--text-tertiary)] max-w-sm">
+              Seven flagships as one trajectory — control planes, applied systems, research.
+            </p>
+          </div>
+          <SystemMap />
+        </section>
+      </Container>
+
+      {/* SELECTED SYSTEMS — core three as chapters */}
+      <Container className="mt-24">
+        <p className="meta mb-2">Selected systems</p>
+        <h2 className="display text-3xl sm:text-4xl mb-2">Control planes</h2>
+        <p className="text-[var(--text-secondary)] mb-4 max-w-xl">
+          Reliability, security, and inference economics — three questions production AI must answer.
+        </p>
+        <Chapter project={core[0]} variant="diagram-right" />
+        <Chapter project={core[1]} variant="diagram-left" />
+        <Chapter project={core[2]} variant="metrics-rail" />
+      </Container>
+
+      {/* SYSTEMS */}
+      <Container className="mt-8">
+        <div className="border-t border-[var(--border)] pt-16">
+          <p className="meta mb-2">Systems</p>
+          <h2 className="display text-3xl sm:text-4xl mb-10">Applied AI platforms</h2>
+          <div className="space-y-10">
+            <Chapter project={systems[0]} variant="diagram-left" />
+            <Chapter project={systems[1]} variant="metrics-rail" />
+          </div>
+        </div>
+      </Container>
+
+      {/* RESEARCH */}
+      <Container className="mt-8">
+        <div className="border-t border-[var(--border)] pt-16">
+          <p className="meta mb-2">Research</p>
+          <h2 className="display text-3xl sm:text-4xl mb-4">Laboratories</h2>
+          <p className="text-[var(--text-secondary)] mb-10 max-w-xl">
+            Presented as research sheets — not product cards. Incomplete work stays labelled.
+          </p>
+          <div className="space-y-8">
+            {research.map((p) => (
+              <Chapter key={p.slug} project={p} variant="research-sheet" />
+            ))}
+          </div>
+        </div>
+      </Container>
+
+      {/* HOW I THINK */}
+      <Container className="mt-24">
+        <section aria-labelledby="think-heading" className="border-t border-[var(--border)] pt-16">
+          <p className="meta mb-2">How I think</p>
+          <h2 id="think-heading" className="display text-3xl sm:text-4xl mb-12">
+            Principles from the work
+          </h2>
+          <ol className="space-y-0">
+            {memorablePrinciples.map((item, i) => (
+              <li
+                key={item.title}
+                className="grid grid-cols-1 sm:grid-cols-12 gap-4 sm:gap-8 py-8 border-t border-[var(--border)]"
+              >
+                <span className="sm:col-span-2 section-index text-[2rem] sm:text-[2.75rem]">
+                  {String(i + 1).padStart(2, '0')}
+                </span>
+                <div className="sm:col-span-4">
+                  <h3 className="display text-2xl text-[var(--text-primary)]">{item.title}</h3>
+                </div>
+                <div className="sm:col-span-6">
+                  <p className="text-[var(--text-secondary)] leading-relaxed mb-3">{item.body}</p>
+                  {item.from && (
+                    <p className="font-mono text-[11px] text-[var(--text-tertiary)] leading-relaxed">
+                      {item.from.evidence}
+                    </p>
+                  )}
+                </div>
+              </li>
+            ))}
+          </ol>
+          <Link href="/how-i-think" className="inline-block mt-8 text-sm text-[var(--accent)]">
+            Full notes →
+          </Link>
+        </section>
+      </Container>
+
+      {/* ABOUT / CONTACT */}
+      <Container className="mt-24">
+        <section className="border-t border-[var(--border)] pt-16 max-w-2xl">
+          <p className="meta mb-2">About</p>
+          <h2 className="display text-3xl mb-4">{profile.name}</h2>
+          <p className="text-[var(--text-secondary)] mb-2">{profile.education.degree}</p>
+          <p className="text-[var(--text-tertiary)] mb-8">{profile.education.institution}</p>
+          <div className="flex flex-wrap gap-5 text-sm font-mono">
+            <Link href="/about" className="text-[var(--accent)]">
+              Profile
+            </Link>
+            <Link href="/contact" className="text-[var(--text-secondary)]">
+              Contact
+            </Link>
+            <Link href="/resume" className="text-[var(--text-secondary)]">
+              Resume
+            </Link>
+            <a href={`mailto:${profile.email}`} className="text-[var(--text-tertiary)]">
+              {profile.email}
             </a>
           </div>
         </section>
@@ -326,5 +395,3 @@ export default function HomePage() {
     </div>
   );
 }
-
-

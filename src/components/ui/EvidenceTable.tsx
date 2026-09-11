@@ -4,12 +4,16 @@ const provenanceLabel: Record<Provenance, string> = {
   'recorded-in-repo': 'In repo',
   'self-reported-readme': 'README',
   'verified-in-audit': 'Verified',
+  resume: 'Resume',
+  demonstration: 'Demo',
 };
 
 const provenanceColor: Record<Provenance, string> = {
   'recorded-in-repo': 'text-[var(--accent)] border-[var(--accent)]/30 bg-[var(--accent)]/10',
   'self-reported-readme': 'text-[var(--warn)] border-[var(--warn)]/30 bg-[var(--warn)]/10',
   'verified-in-audit': 'text-[#34D399] border-[#34D399]/30 bg-[#34D399]/10',
+  resume: 'text-[var(--text-tertiary)] border-[var(--border)] bg-[var(--surface-raised)]',
+  demonstration: 'text-[#60A5FA] border-[#60A5FA]/30 bg-[#60A5FA]/10',
 };
 
 export function EvidenceTable({ items }: { items: Evidence[] }) {

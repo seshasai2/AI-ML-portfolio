@@ -1,0 +1,102 @@
+% ATS-friendly single-column one-page resume (editable source).
+% Compile with: pdflatex resume.tex
+% Keep in sync with: src/data/resume.ts and scripts/generate_resume_pdf.py
+\documentclass[10pt,letterpaper]{article}
+
+\usepackage[margin=0.55in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\usepackage{titlesec}
+
+\hypersetup{colorlinks=false,pdfborder={0 0 0}}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0pt}
+\setlist[itemize]{leftmargin=1.05em,itemsep=1pt,topsep=1pt,parsep=0pt}
+
+\titleformat{\section}{\bfseries\normalsize\uppercase}{}{0em}{}[\vspace{1pt}\titlerule\vspace{3pt}]
+\titlespacing*{\section}{0pt}{7pt}{3pt}
+
+\begin{document}
+
+\begin{center}
+{\LARGE\bfseries Dara Seshasai}\\[1pt]
+{\bfseries AI / ML Engineer}\\[1pt]
+{\small Machine Learning $|$ LLMs $|$ AI Systems}\\[3pt]
+{\small Hyderabad, Telangana, India $|$ dsai57414@gmail.com $|$ +91 77801 49284}\\
+{\small github.com/seshasai2 $|$ linkedin.com/in/seshasai-dara}
+\end{center}
+
+\section*{Summary}
+AI / ML engineer building machine learning systems and LLM infrastructure in Python and PyTorch. Designs FastAPI backends for RAG evaluation, AI agent governance, and inference benchmarking, and runs reproducible deep learning experiments with committed evaluation artifacts.
+
+\section*{Education}
+\textbf{Bachelor of Technology (B.Tech.) - Artificial Intelligence \& Machine Learning}\\
+CMR College of Engineering \& Technology - Hyderabad, Telangana
+
+\section*{Technical Skills}
+\textbf{Languages:} Python, SQL, TypeScript\\
+\textbf{Machine Learning:} PyTorch, Hugging Face, Sentence Transformers, scikit-learn, XGBoost\\
+\textbf{AI / LLM Systems:} RAG, LLM evaluation, AI agents, prompt security, inference benchmarking, model evaluation\\
+\textbf{Backend / Systems:} FastAPI, REST APIs, Celery, PostgreSQL, Redis, Docker, Linux\\
+\textbf{Frontend:} React, Next.js, TypeScript, Expo\\
+\textbf{Tools / Engineering:} Git, GitHub Actions, Pytest, Prometheus, Grafana, OpenTelemetry
+
+\section*{Projects}
+
+\textbf{RAGInspector}\\
+{\footnotesize\itshape Python, FastAPI, Celery, PostgreSQL, Redis, Sentence Transformers, Next.js}
+\begin{itemize}
+  \item Built a RAG evaluation platform that scores sentence-level grounding with a local NLI cross-encoder (cross-encoder/nli-deberta-v3-small), targeting unsupported claims in generated answers.
+  \item Implemented Celery/Redis async pipelines for retrieval analysis, faithfulness/recall metrics, and grounding failure classification with REST job submission APIs.
+  \item Structured backend services and a Next.js dashboard so evaluation results are inspectable; repository includes a $\geq$95\% coverage gate on core services/workers.
+\end{itemize}
+
+\textbf{AgentAudit}\\
+{\footnotesize\itshape Python, FastAPI, PostgreSQL, Redis, Docker}
+\begin{itemize}
+  \item Engineered an AI governance backend that evaluates proposed agent actions through permission, prompt-injection/secret detection, and policy gates before execution.
+  \item Implemented deterministic detection and policy paths so governance does not depend on model availability; repository load tests report $\sim$0.143\,ms average hot-path evaluation (p95 $\sim$0.311\,ms).
+  \item Exposed REST APIs for assessments, audit execution, and readiness reporting for pre-deployment review of agent behavior.
+\end{itemize}
+
+\textbf{InferenceForge}\\
+{\footnotesize\itshape Python, FastAPI, Celery, PostgreSQL, Redis, Docker, Prometheus, Grafana}
+\begin{itemize}
+  \item Built an LLM inference optimization platform with FastAPI and Celery so long-running benchmark jobs do not block API requests.
+  \item Implemented model registration, benchmark orchestration, MinIO artifact storage, and Prometheus/Grafana/OpenTelemetry observability.
+  \item Recorded reproducible performance artifacts, including API health latency ($\sim$3.29\,ms p50) and GTX 1650 FP16 throughput (111.88 tok/s on a controlled test model).
+\end{itemize}
+
+\textbf{Capability OS}\\
+{\footnotesize\itshape TypeScript, Expo, FastAPI, MongoDB}
+\begin{itemize}
+  \item Designed and shipped a live cross-platform capability system tracking 22 dimensions with rule-based adaptive mission selection across 47 API endpoints.
+  \item Implemented offline-first mission caching and optional LLM coaching with graceful degradation when model credentials are unavailable; backend tests recorded 51/51 passing.
+\end{itemize}
+
+\section*{Research}
+
+\textbf{TinyLM Lab - Research Project}\\
+{\footnotesize\itshape Python, PyTorch}
+\begin{itemize}
+  \item Designed equal-token scaling experiments for small decoder-only language models under CPU-scale constraints using PyTorch.
+  \item Trained and evaluated models S/M/XL across multiple seeds with sealed holdout splits; committed aggregates for a 499,712-token budget (e.g., model S mean val loss 5.0117, n=4 seeds).
+  \item Documented limitations explicitly: literary corpus, short context, WordLevel UNK; no equal-compute or scaling-law fits claimed.
+\end{itemize}
+
+\textbf{ResearchBench - Research Project - In Progress}\\
+{\footnotesize\itshape Evaluation architecture}
+\begin{itemize}
+  \item Designing an architecture to evaluate whether AI agents can conduct reproducible machine-learning research with integrity checks and evidence ledgers.
+  \item No completed experiment ledger or published findings claimed at this time.
+\end{itemize}
+
+\section*{Certifications}
+\begin{itemize}
+  \item AWS Academy Graduate - Machine Learning Foundations (AWS Academy)
+\end{itemize}
+
+\end{document}

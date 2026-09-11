@@ -1,16 +1,18 @@
 import { Project } from '../types';
 
 export const atlasInsights: Project = {
-  slug: 'atlas-insights',
+  slug: 'atlasinsights',
   title: 'AtlasInsights',
   repoName: 'ATLAS',
   repoUrl: 'https://github.com/seshasai2/ATLAS',
   tagline: 'AI-powered business intelligence research platform with exceptional release engineering rigour.',
   category: 'research',
-  tier: 2,
-  featured: false,
+  tier: 1,
+  featured: true,
   status: 'archived',
   visibility: 'private',
+  trajectoryTheme: 'applied AI / product engineering',
+  accent: '#F472B6',
 
   description: 'AtlasInsights is an applied-AI research product delivering consulting-grade business intelligence reports. It is notable within this portfolio less for its product completeness and more for its release engineering: 91.14% line coverage, 89 pytest files, encoded quality gates in backend/config/release.json, and a self-commissioned forensic audit.',
   problem: 'Business intelligence reports require expensive human analysts. AI-assisted research could democratise access to consulting-grade output at a fraction of the cost.',
@@ -75,6 +77,7 @@ export const atlasInsights: Project = {
   ],
 
   demoType: 'architecture',
+  demoSlug: 'atlasinsights',
   demoProvenance: 'Backend suspended. Architecture diagram and static sample reports are the available demonstrations.',
 
   links: {
